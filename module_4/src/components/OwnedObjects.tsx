@@ -19,6 +19,7 @@ export function OwnedObjects({ refreshKey, setRefreshKey }: RefreshProps) {
   
   const { mutate: signAndExecute } = useSignAndExecuteTransaction();
 
+  console.log("OwnedObjects... Just before the useSuiClientQuery", account?.address, packageId);
   const { data, isPending, error } = useSuiClientQuery(
     "getOwnedObjects",
     {

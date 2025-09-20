@@ -15,9 +15,60 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
   const [imageUrl, setImageUrl] = useState("");
   const [power, setPower] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
+  const validateForm = () => {
+    const errors: string[] = [];
+    
+    // Name validation
+    if (!name.trim()) {
+      errors.push("Hero name is required");
+    } else if (name.trim().length < 2) {
+      errors.push("Hero name must be at least 2 characters");
+    } else if (name.trim().length > 50) {
+      errors.push("Hero name must be less than 50 characters");
+    }
+    
+    // URL validation
+    if (!imageUrl.trim()) {
+      errors.push("Image URL is required");
+    } else {
+      try {
+        const url = new URL(imageUrl.trim());
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          errors.push("Image URL must use http or https protocol");
+        }
+      } catch {
+        errors.push("Invalid image URL format");
+      }
+    }
+    
+    // Power validation
+    if (!power.trim()) {
+      errors.push("Power level is required");
+    } else {
+      const powerNum = Number(power);
+      if (isNaN(powerNum)) {
+        errors.push("Power level must be a valid number");
+      } else if (powerNum <= 0) {
+        errors.push("Power level must be greater than 0");
+      } else if (powerNum > 10000) {
+        errors.push("Power level cannot exceed 10,000");
+      } else if (!Number.isInteger(powerNum)) {
+        errors.push("Power level must be a whole number");
+      }
+    }
+    
+    return { isValid: errors.length === 0, errors };
+  };
 
   const handleCreateHero = async () => {
-    if (!account || !packageId || !name.trim() || !imageUrl.trim() || !power.trim()) return;
+    if (!account || !packageId) return;
+    
+    const validation = validateForm();
+    setValidationErrors(validation.errors);
+    console.log("Validation errors:", validation.errors);
+    if (!validation.isValid) return;
     
     setIsCreating(true);
     
@@ -37,6 +88,7 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
           setName("");
           setImageUrl("");
           setPower("");
+          setValidationErrors([]);
           setRefreshKey(refreshKey + 1);
           setIsCreating(false);
         },
@@ -47,7 +99,8 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
     );
   };
 
-  const isFormValid = name.trim() && imageUrl.trim() && power.trim() && Number(power) > 0;
+  // Basic form completeness check for button state (avoid running validation on every render)
+  const isFormComplete = name.trim() && imageUrl.trim() && power.trim();
 
   if (!account) {
     return (
@@ -68,7 +121,10 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
             <TextField.Root
               placeholder="Enter hero name (e.g., Fire Dragon)"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (validationErrors.length > 0) setValidationErrors([]);
+              }}
             />
           </Flex>
 
@@ -77,7 +133,10 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
             <TextField.Root
               placeholder="Enter image URL (e.g., https://example.com/hero.jpg)"
               value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              onChange={(e) => {
+                setImageUrl(e.target.value);
+                if (validationErrors.length > 0) setValidationErrors([]);
+              }}
             />
           </Flex>
 
@@ -88,13 +147,29 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
               type="number"
               min="1"
               value={power}
-              onChange={(e) => setPower(e.target.value)}
+              onChange={(e) => {
+                setPower(e.target.value);
+                if (validationErrors.length > 0) setValidationErrors([]);
+              }}
             />
           </Flex>
 
+          {/* Validation Errors */}
+          {validationErrors.length > 0 && (
+            <Card style={{ padding: "12px", background: "var(--red-a2)", border: "1px solid var(--red-a6)" }}>
+              <Flex direction="column" gap="1">
+                {validationErrors.map((error, index) => (
+                  <Text key={index} size="2" color="red" style={{ fontWeight: "500" }}>
+                    • {error}
+                  </Text>
+                ))}
+              </Flex>
+            </Card>
+          )}
+
           <Button 
             onClick={handleCreateHero}
-            disabled={!isFormValid || isCreating}
+            disabled={!isFormComplete || isCreating}
             size="3"
             loading={isCreating}
             style={{ marginTop: "8px" }}
@@ -104,7 +179,7 @@ export function CreateHero({ refreshKey, setRefreshKey }: RefreshProps) {
         </Flex>
 
         {/* Preview */}
-        {name && imageUrl && power && (
+        {isFormComplete && (
           <Card style={{ padding: "16px", background: "var(--gray-a2)" }}>
             <Flex direction="column" gap="2">
               <Text size="3" weight="medium" color="gray">Preview:</Text>

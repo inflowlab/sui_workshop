@@ -16,7 +16,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Initialize clients
-const suiClient = new SuiClient({ url: getFullnodeUrl('testnet') });
+const suiClient = new SuiClient({ url: getFullnodeUrl('devnet') });
 const enokiClient = new EnokiClient({
   apiKey: process.env.ENOKI_PRIVATE_KEY!
 });
@@ -54,7 +54,7 @@ app.post('/api/create-hero', async (req, res) => {
     });
 
     const sponsored = await enokiClient.createSponsoredTransaction({
-      network: 'testnet',
+      network: 'devnet',
       transactionKindBytes: toBase64(txBytes),
       sender,
       allowedMoveCallTargets: [`${packageId}::hero::create_hero`],
@@ -103,7 +103,7 @@ app.post('/api/list-hero', async (req, res) => {
     });
 
     const sponsored = await enokiClient.createSponsoredTransaction({
-      network: 'testnet',
+      network: 'devnet',
       transactionKindBytes: toBase64(txBytes),
       sender,
       allowedMoveCallTargets: [`${packageId}::hero::list_hero`],
@@ -154,7 +154,7 @@ app.post('/api/buy-hero', async (req, res) => {
     });
 
     const sponsored = await enokiClient.createSponsoredTransaction({
-      network: 'testnet',
+      network: 'devnet',
       transactionKindBytes: toBase64(txBytes),
       sender,
       allowedMoveCallTargets: [`${packageId}::hero::buy_hero`],
@@ -205,7 +205,7 @@ app.post('/api/transfer-hero', async (req, res) => {
     });
 
     const sponsored = await enokiClient.createSponsoredTransaction({
-      network: 'testnet',
+      network: 'devnet',
       transactionKindBytes: toBase64(txBytes),
       sender,
       allowedMoveCallTargets: [`${packageId}::hero::transfer_hero`],
@@ -272,6 +272,6 @@ app.listen(PORT, () => {
   logServer('Hero Marketplace Backend started', {
     port: PORT,
     environment: process.env.NODE_ENV || 'development',
-    network: 'testnet'
+    network: 'devnet'
   });
 });

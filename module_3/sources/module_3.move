@@ -1,9 +1,12 @@
-module module_3::hero; 
+module module_3_wro::hero; 
     // ========= IMPORTS =========
     use std::string::String;
     use sui::coin::{Self, Coin};
     use sui::sui::SUI;
     use sui::event;
+    
+    // ========= CONSTANTS =========
+    const EInvalidPrice: u64 = 0;
     
     // ========= STRUCTS =========
     public struct Hero has key, store {
@@ -14,42 +17,40 @@ module module_3::hero;
     }
 
     public struct ListHero has key, store {
-        // TODO: Add the fields for the ListHero
-        // 1. The id of the ListHero
-        // 2. The nft object
-        // 3. The price of the Hero
-        // 4. The seller of the Hero
+        id: UID, // 1. The id of the ListHero
+        nft: Hero, // 2. The nft object
+        price: u64, // 3. The price of the Hero
+        seller: address, // 4. The seller of the Hero
     }
 
     public struct HeroMetadata has key, store {
-        // TODO: Add the fields for the HeroMetadata
-        // 1. The id of the HeroMetadata
-        // 2. The timestamp of the HeroMetadata
+        id: UID, // 1. The id of the HeroMetadata
+        timestamp: u64, // 2. The timestamp of the HeroMetadata
     }
 
     // ========= EVENTS =========
 
     public struct HeroListed has copy, drop {
         // TODO: Add the fields for the HeroListed
-        // 1. The id of the HeroListed
-        // 2. The price of the Hero
-        // 3. The seller of the Hero
-        // 4. The timestamp of the HeroListed
+        id: object::ID, // 1. The id of the HeroListed
+        price: u64, // 2. The price of the Hero
+        seller: address, // 3. The seller of the Hero
+        timestamp: u64, // 4. The timestamp of the HeroListed
     }
 
     public struct HeroBought has copy, drop {
         // TODO: Add the fields for the HeroBought
-        // 1. The id of the HeroBought
-        // 2. The price of the Hero
-        // 3. The buyer of the Hero
-        // 4. The seller of the Hero
-        // 5. The timestamp of the HeroBought
+        id: object::ID, // 1. The id of the HeroBought
+        price: u64, // 2. The price of the Hero
+        buyer: address, // 3. The buyer of the Hero
+        seller: address, // 4. The seller of the Hero
+        timestamp: u64, // 5. The timestamp of the HeroBought
     }
 
     // ========= FUNCTIONS =========
 
     #[allow(lint(self_transfer))]
-    public entry fun create_hero(name: String, image_url: String, power: u64,  ctx: &mut TxContext) {
+    public fun create_hero(name: String, image_url: String, power: u64,  ctx: &mut TxContext) {
         let hero = Hero {
             id: object::new(ctx),
             name,
@@ -58,44 +59,59 @@ module module_3::hero;
         };
 
         let hero_metadata = HeroMetadata {
-            id: // TODO: Create the HeroMetadata object,
-            timestamp: // TODO: Get the epoch timestamp ,
+            id: object::new(ctx), // TODO: Create the HeroMetadata object,
+            timestamp: tx_context::epoch_timestamp_ms(ctx),// TODO: Get the epoch timestamp ,
         };
 
         transfer::transfer(hero, ctx.sender());
 
-        // TODO: Freeze the HeroMetadata object
-        
+        transfer::public_freeze_object(hero_metadata);
     }
 
 
 
-    public entry fun list_hero(nft: Hero, price: u64, ctx: &mut TxContext) {
+    public fun list_hero(nft: Hero, price: u64, ctx: &mut TxContext) {
         // TODO: Define the ListHero object,
         let list_hero = ListHero {
             // TODO: Define the fields for the ListHero object
-            // 1. Create the object id for the ListHero object
-            // 2. The nft object
-            // 3. The price of the Hero
-            // 4. The seller of the Hero (the sender)
+            id: object::new(ctx),// 1. Create the object id for the ListHero object
+            nft,// 2. The nft object
+            price,// 3. The price of the Hero
+            seller: ctx.sender(),// 4. The seller of the Hero (the sender)
         };
 
         // TODO: Emit the HeroListed event
-
+        event::emit(HeroListed {
+            id: object::id(&list_hero),
+            price,
+            seller: ctx.sender(),
+            timestamp: tx_context::epoch_timestamp_ms(ctx),
+        });
         // TODO: Share the ListHero object 
+        transfer::public_share_object(list_hero);
         
     }
 
-    public entry fun buy_hero(list_hero: ListHero, coin: Coin<SUI>, ctx: &mut TxContext) {
-        // TODO: Deconstruct the ListHero object
-        // TODO: Assert the price of the Hero is equal to the coin amount
+    public fun buy_hero(list_hero: ListHero, coin: Coin<SUI>, ctx: &mut TxContext) {
+        let ListHero { id, nft, price, seller } = list_hero;// TODO: Deconstruct the ListHero object
+        assert!(coin::value(&coin) == price, EInvalidPrice);
         // TODO: Transfer the coin to the seller
+        transfer::public_transfer(coin, seller);
         // TODO: Transfer the Hero object to the sender
+        transfer_hero(nft, ctx.sender());
         // TODO: Emit the HeroBought event
+        event::emit(HeroBought {
+            id: object::uid_to_inner(&id),
+            price,
+            buyer: ctx.sender(),
+            seller,
+            timestamp: tx_context::epoch_timestamp_ms(ctx),
+        });
         // TODO: Destroy the ListHero object
+        object::delete(id);
     }
 
-    public entry fun transfer_hero(hero: Hero, to: address) {
+    public fun transfer_hero(hero: Hero, to: address) {
         transfer::public_transfer(hero, to);
     }
 

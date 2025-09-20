@@ -1,6 +1,6 @@
 #[test_only]
-module module_3::module_3_tests {
-    use module_3::hero::{Self, Hero, ListHero};
+module module_3_wro::module_3_tests {
+    use module_3_wro::hero::{Self, Hero, ListHero};
     use sui::test_scenario::{Self as ts, next_tx};
     use sui::coin;
     use sui::sui::SUI;

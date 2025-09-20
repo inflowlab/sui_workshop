@@ -6,7 +6,7 @@ const { networkConfig, useNetworkVariable, useNetworkVariables } =
     devnet: {
       url: getFullnodeUrl("devnet"),
       variables: {
-        packageId: "", // TODO: Get package ID from instructor
+        packageId: "0xc68dae3b40198c409923d68ac332180202fe3079c7c916d4ce78dcbd35bcf6c7", // TODO: Get package ID from instructor
       },
     },
     testnet: {

@@ -2,13 +2,27 @@ import { Transaction } from "@mysten/sui/transactions";
 
 export const createHero = (packageId: string, name: string, imageUrl: string, power: string) => {
   const tx = new Transaction();
+  console.log("Creating hero with name:", name, "imageUrl:", imageUrl, "power:", power);
+  // Sanitize inputs
+  const sanitizedName = name.trim();
+  const sanitizedImageUrl = imageUrl.trim();
+  const powerNum = Number(power);
   
-  // TODO: Add moveCall to create a hero
-  // Function: `${packageId}::hero::create_hero`
-  // Arguments: name (string), imageUrl (string), power (u64)
-  // Hints: 
-  // - Use tx.pure.string() for string arguments
-  // - Use tx.pure.u64() for number arguments
-  
+  // Additional runtime validation as safety check
+  if (!sanitizedName || !sanitizedImageUrl || isNaN(powerNum) || powerNum <= 0) {
+    console.error("Invalid hero parameters");
+    throw new Error("Invalid hero parameters");
+  }
+  console.log("Creating hero with name... Just before the move call");
+  tx.moveCall({
+    target: `${packageId}::hero::create_hero`,
+    typeArguments: [],
+    arguments: [
+      tx.pure.string(sanitizedName), 
+      tx.pure.string(sanitizedImageUrl), 
+      tx.pure.u64(powerNum)
+    ],
+  });
+  console.log("Creating hero with name... Just after the move call");
   return tx;
 };
